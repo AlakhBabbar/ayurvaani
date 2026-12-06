@@ -1,0 +1,33 @@
+/** Text for choosing how to answer, and for the talk-or-type screen. English is the source; other languages are generated from it. */
+export const chatStrings = {
+  'mode.title': 'How would you like to answer?',
+  'mode.steps.title': 'Step by step',
+  'mode.steps.line': 'Tap through simple questions, one at a time.',
+  'mode.talk.title': 'Talk or type',
+  'mode.talk.line': 'Tell us about your problem in your own words.',
+  'talk.header': 'Talk or type',
+  'progress.answered': '{answered} of {total} answered',
+  'message.you': 'You said',
+  'message.assistant': 'Assistant said',
+  'message.sending': 'Sending...',
+  'composer.label': 'Type your message',
+  'composer.placeholder': 'Tell us what is troubling you',
+  'composer.left': '{count} characters left',
+  'action.send': 'Send',
+  'action.useButtons': 'Use buttons instead',
+  'action.checkAnswers': 'Check my answers',
+  'complete.message': 'Thank you. We have what the doctor needs. Please check your answers.',
+  'voice.hint': 'Tap the microphone and speak, or type below.',
+  'voice.listening': 'Listening... Tap the microphone again when you finish.',
+  'voice.secondsLeft': '{seconds} seconds left',
+  'voice.working': 'Writing down what you said...',
+  'voice.thinking': 'Thinking...',
+  'voice.notAllowed': 'The microphone is not allowed. Please type instead.',
+  'voice.failed': 'We could not catch that. Please try again or type.',
+  'send.busy': 'The assistant is busy. Please wait a moment and send again.',
+  'send.unavailable': 'The assistant is not available right now. Please try again, or use the buttons.',
+  'send.limit': 'We cannot take more messages here. Please use the buttons to finish.',
+  'load.unavailable': 'Talking is not available right now. Please use the buttons instead.',
+} as const
+
+export type ChatStringKey = keyof typeof chatStrings

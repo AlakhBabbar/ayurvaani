@@ -1,0 +1,246 @@
+/*
+ * Motion. Transform and opacity only, the --ease-out token, and all of it removed under
+ * prefers-reduced-motion (page changes become a short fade).
+ *
+ * Page transitions: navigation runs with view transitions and sets html[data-nav] to
+ * "forward" or "back" first. The screen content (.vt-page, set by Screen) slides 24px and
+ * fades; the header (.vt-header) and bottom bar (.vt-footer) only cross-fade, so they look
+ * steady. Directions flip under html[dir="rtl"].
+ *
+ * Classes screens can use:
+ *   .motion-stagger  on a list: each direct child fades in and rises 8px. Give each child
+ *                    style={{ '--i': index }}; 40ms per step, capped at 8 steps.
+ *   .motion-rise     the same entrance on a single element (also reads --i).
+ *   .motion-pop      soft scale-in for a check mark that just appeared.
+ *   .motion-listen   ring that grows and fades on a loop (MicButton while listening).
+ *   .motion-bars     on a row of bar elements: each bar rises and falls (SpeakButton).
+ *   .motion-pulse    calm opacity pulse for loading skeletons.
+ *   .motion-sheet    enter and exit of the Sheet dialog and its backdrop.
+ */
+
+/* Page transitions */
+
+.vt-page {
+  view-transition-name: page;
+}
+.vt-header {
+  view-transition-name: page-header;
+}
+.vt-footer {
+  view-transition-name: page-footer;
+}
+
+::view-transition-group(*) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Content heights differ between screens; snap the box and let the snapshots do the moving. */
+::view-transition-group(page) {
+  animation: none;
+}
+
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Directional slides only for people who have not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Forward in LTR and back in RTL: old leaves to the left, new arrives from the right. */
+  html[data-nav='forward']:not([dir='rtl'])::view-transition-old(page),
+  html[data-nav='back'][dir='rtl']::view-transition-old(page) {
+    animation: vt-out-left 240ms var(--ease-out) both;
+  }
+  html[data-nav='forward']:not([dir='rtl'])::view-transition-new(page),
+  html[data-nav='back'][dir='rtl']::view-transition-new(page) {
+    animation: vt-in-right 240ms var(--ease-out) both;
+  }
+
+  /* Back in LTR and forward in RTL: the mirror image. */
+  html[data-nav='back']:not([dir='rtl'])::view-transition-old(page),
+  html[data-nav='forward'][dir='rtl']::view-transition-old(page) {
+    animation: vt-out-right 240ms var(--ease-out) both;
+  }
+  html[data-nav='back']:not([dir='rtl'])::view-transition-new(page),
+  html[data-nav='forward'][dir='rtl']::view-transition-new(page) {
+    animation: vt-in-left 240ms var(--ease-out) both;
+  }
+}
+
+/* Reusable keyframe classes */
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.motion-stagger > *,
+.motion-rise {
+  animation: motion-rise 240ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+@keyframes motion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.motion-pop {
+  animation: motion-pop 180ms var(--ease-out) both;
+}
+
+@keyframes motion-listen {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.motion-listen {
+  animation: motion-listen 1600ms var(--ease-out) infinite;
+}
+
+@keyframes motion-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.motion-bars > * {
+  animation: motion-bar 900ms var(--ease-in-out) infinite;
+}
+.motion-bars > :nth-child(2) {
+  animation-delay: -300ms;
+}
+.motion-bars > :nth-child(3) {
+  animation-delay: -600ms;
+}
+.motion-bars > :nth-child(4) {
+  animation-delay: -150ms;
+}
+
+@keyframes motion-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.motion-pulse {
+  animation: motion-pulse 1600ms var(--ease-in-out) infinite;
+}
+
+/* Sheet: slides up from the bottom on phones, rises and fades in as a panel from 40rem up. */
+
+.motion-sheet {
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+.motion-sheet:not([open]) {
+  transform: translateY(100%);
+}
+@starting-style {
+  .motion-sheet[open] {
+    transform: translateY(100%);
+  }
+}
+.motion-sheet::backdrop {
+  transition:
+    opacity 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+.motion-sheet:not([open])::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  .motion-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 40rem) {
+  .motion-sheet:not([open]) {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  @starting-style {
+    .motion-sheet[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-nav]::view-transition-old(page) {
+    animation: vt-fade-out 150ms var(--ease-out) both;
+  }
+  html[data-nav]::view-transition-new(page) {
+    animation: vt-fade-in 150ms var(--ease-out) both;
+  }
+
+  .motion-stagger > *,
+  .motion-rise,
+  .motion-pop,
+  .motion-listen,
+  .motion-bars > *,
+  .motion-pulse {
+    animation: none;
+  }
+
+  /* The sheet still fades, but does not move. */
+  .motion-sheet,
+  .motion-sheet:not([open]) {
+    transform: none;
+  }
+  @starting-style {
+    .motion-sheet[open] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  .motion-sheet:not([open]) {
+    opacity: 0;
+  }
+}

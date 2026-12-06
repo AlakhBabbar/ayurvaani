@@ -1,0 +1,113 @@
+/*
+ * The voice picture on the talk-or-type screen (components/voice/VoiceOrb).
+ * The component writes two numbers on the <svg> every frame, both 0 to 1 and already smoothed:
+ *   --voice-level  how loud the voice is right now
+ *   --voice-echo   the same, trailing slowly behind, for the outer halo and ring
+ * and sets data-state to idle, listening, thinking or speaking. Colours change by state;
+ * the size follows the numbers. Transform and opacity only, no filters.
+ */
+
+.voice-halo,
+.voice-ring,
+.voice-core,
+.voice-orbit {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.voice-halo {
+  fill: var(--color-brand-soft);
+  transform: scale(calc(0.9 + var(--voice-echo, 0) * 0.12));
+}
+
+/* A thin ring that opens out behind the voice while someone is talking. */
+.voice-ring {
+  fill: none;
+  stroke: var(--color-brand-line);
+  opacity: 0;
+  transform: scale(calc(0.92 + var(--voice-echo, 0) * 0.3));
+  transition: opacity 300ms var(--ease-out);
+}
+.voice[data-state='listening'] .voice-ring,
+.voice[data-state='speaking'] .voice-ring {
+  opacity: calc(0.4 + var(--voice-echo, 0) * 0.6);
+}
+
+/* The moving shape. Its outline is redrawn by the component; only the colours live here. */
+.voice-blob {
+  fill: var(--color-brand-line);
+  stroke: var(--color-brand-line);
+  transition:
+    fill 300ms var(--ease-out),
+    stroke 300ms var(--ease-out);
+}
+.voice[data-state='listening'] .voice-blob {
+  stroke: var(--color-brand);
+}
+.voice[data-state='thinking'] .voice-blob {
+  fill: var(--color-brand-soft);
+  stroke: var(--color-brand-line);
+}
+.voice[data-state='speaking'] .voice-blob {
+  fill: var(--color-brand);
+  stroke: var(--color-brand);
+}
+
+/* The disc with the leaf in the middle swells a little with the voice. */
+.voice-core {
+  transform: scale(calc(1 + var(--voice-level, 0) * 0.12));
+}
+.voice-disc {
+  fill: var(--color-surface);
+  stroke: var(--color-brand);
+  transition: fill 300ms var(--ease-out);
+}
+.voice[data-state='listening'] .voice-disc {
+  fill: var(--color-brand);
+}
+.voice-leaf {
+  fill: var(--color-brand-line);
+  transition: fill 300ms var(--ease-out);
+}
+.voice[data-state='listening'] .voice-leaf {
+  fill: var(--color-surface);
+}
+
+/* Thinking: three small dots go slowly round the disc. */
+.voice-orbit {
+  fill: var(--color-brand);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.voice[data-state='thinking'] .voice-orbit {
+  opacity: 1;
+  animation: voice-orbit 2.8s var(--ease-in-out) infinite;
+}
+@keyframes voice-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Without movement the state still shows: colours change, the ring and the dots stand still. */
+@media (prefers-reduced-motion: reduce) {
+  .voice-halo,
+  .voice-ring,
+  .voice-core {
+    transform: none;
+  }
+  .voice[data-state='listening'] .voice-ring,
+  .voice[data-state='speaking'] .voice-ring {
+    opacity: 1;
+  }
+  .voice[data-state='thinking'] .voice-orbit {
+    animation: none;
+  }
+  .voice-ring,
+  .voice-blob,
+  .voice-disc,
+  .voice-leaf,
+  .voice-orbit {
+    transition: none;
+  }
+}

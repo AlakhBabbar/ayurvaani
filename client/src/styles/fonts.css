@@ -1,0 +1,15 @@
+/*
+ * One type family drawn for Indian scripts, so every language looks like the same product.
+ * Each file only declares the faces; the browser downloads a script's font the first time
+ * text in that script is shown.
+ */
+@import '@fontsource-variable/anek-latin/index.css';
+@import '@fontsource-variable/anek-devanagari/index.css';
+@import '@fontsource-variable/anek-bangla/index.css';
+@import '@fontsource-variable/anek-telugu/index.css';
+@import '@fontsource-variable/anek-tamil/index.css';
+@import '@fontsource-variable/anek-gujarati/index.css';
+@import '@fontsource-variable/anek-kannada/index.css';
+@import '@fontsource-variable/anek-malayalam/index.css';
+@import '@fontsource-variable/anek-gurmukhi/index.css';
+@import '@fontsource-variable/anek-odia/index.css';
