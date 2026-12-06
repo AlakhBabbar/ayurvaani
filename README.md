@@ -1,303 +1,241 @@
 # Ayurvaani
 
-A hospital check-in app. A patient answers health questions in their own language, by tapping
-through simple screens or by talking and typing. The doctor then sees the patient in a queue
-with a ready-made case sheet in English.
+A hospital OPD intake app. A patient answers intake questions in their own language, either
+step by step or by talking and typing to an AI assistant. The doctor gets a queue of patients,
+each with an English case sheet.
 
-The project has two parts, and both must be running at the same time:
+The repository holds two independent apps. Both must be running for the app to work.
 
-| Folder   | What it is                                  | Runs at                |
-| -------- | ------------------------------------------- | ---------------------- |
-| `server` | The back end: stores data, talks to the AI  | http://localhost:4000  |
-| `client` | The website that patients and doctors see   | http://localhost:5173  |
+| Folder   | What it is                                   | Stack                              | Local URL             |
+| -------- | -------------------------------------------- | ---------------------------------- | --------------------- |
+| `server` | Backend REST API                             | Node.js, Express, TypeScript       | http://localhost:4000 |
+| `client` | Frontend web app (patient and doctor screens) | React, Vite, TypeScript, Tailwind | http://localhost:5173 |
 
-This guide takes you from nothing to a running app. No programming knowledge is needed. Follow
-the steps in order and do not skip any. It takes about 15 minutes.
+External services the backend uses: **Firebase Firestore** (database), **Sarvam AI** (speech to
+text, text to speech, translation) and **Groq** (the LLM behind the assistant).
 
 ---
 
-## Before you start
+## Prerequisites
 
-You need three things:
-
-1. A computer with an internet connection (Windows or Mac).
-2. The **Google Chrome** browser. The microphone features work best in Chrome.
-3. **Two things from Alakh** (they are private, so they are not part of this download):
-   - the **settings text** (a few lines that look like `NAME=value`)
-   - the **database key file** (a file whose name ends in `.json`, for example
+1. **Node.js 20.19 or newer** (npm is included). Download the LTS installer from
+   https://nodejs.org and install it with the default options.
+2. **Git** (optional, only for cloning): https://git-scm.com/downloads. Without Git you can
+   download the repository as a ZIP instead.
+3. **Google Chrome.** Voice input uses the browser's microphone and is tested on Chrome.
+4. Two things from the project owner. They are secrets, so they are not in the repository:
+   - the **environment variables** for the backend (the contents of the `.env` file)
+   - the **Firebase service account key** (a `.json` file, named like
      `ayurvaani-7e596-firebase-adminsdk-xxxxx.json`)
 
-   If you do not have both yet, ask for them before you go on. The app cannot start without them.
-
----
-
-## Step 1: Install Node.js
-
-Node.js is the program that runs this project.
-
-1. Open https://nodejs.org in your browser.
-2. Click the button that says **LTS** (the recommended version) and download it.
-3. Open the downloaded file and click **Next** on every screen until it finishes. Keep all
-   the default choices.
-4. **Restart your computer** (this makes sure the next steps can find Node.js).
-
-## Step 2: Open a terminal
-
-A terminal is a window where you type commands. You type a line, press **Enter**, and wait
-for it to finish before typing the next line.
-
-- **Windows:** press the **Windows key**, type `cmd`, and press **Enter**. A black window
-  called **Command Prompt** opens. (Use Command Prompt, not PowerShell.)
-- **Mac:** press **Cmd + Space**, type `Terminal`, and press **Enter**.
-
-Check that Node.js is installed. Type this and press Enter:
+Check the Node.js install by opening a terminal (Windows: **Command Prompt**; macOS:
+**Terminal**) and running:
 
 ```
 node -v
+npm -v
 ```
 
-You should see a version number such as `v22.11.0`. It must be **20.19 or higher**. If you see
-an error like "not recognized" or "command not found", restart the computer and try again; if
-it still fails, repeat Step 1.
+`node -v` must print `v20.19.0` or higher. If the command is not found, restart the terminal
+(or the computer) so the new install is on your `PATH`.
 
-## Step 3: Download the project
+> On Windows, use Command Prompt rather than PowerShell. PowerShell's default execution policy
+> can block `npm` with "running scripts is disabled on this system".
 
-1. Open https://github.com/AlakhBabbar/ayurvaani in your browser.
-2. Click the green **Code** button, then **Download ZIP**.
-3. Find the downloaded file `ayurvaani-main.zip` (usually in your **Downloads** folder).
-4. Unzip it:
-   - **Windows:** right-click the file, choose **Extract All...**, then **Extract**.
-   - **Mac:** double-click the file.
-5. You now have a folder called `ayurvaani-main`. Move it to your **Desktop** so it is easy
-   to find. Open it and check that you can see two folders inside: `client` and `server`.
+---
 
-   If you see only another `ayurvaani-main` folder inside, open that one: the folder that
-   directly contains `client` and `server` is the one that should sit on your Desktop.
+## 1. Get the code
 
-> If you already use Git, you can instead run
-> `git clone https://github.com/AlakhBabbar/ayurvaani.git` and use that folder. In the
-> commands below, replace `ayurvaani-main` with `ayurvaani`.
-
-## Step 4: Set up the server
-
-Do this once.
-
-### 4.1 Go to the server folder
-
-In the terminal, type the line for your computer and press Enter.
-
-Windows:
+With Git:
 
 ```
-cd %USERPROFILE%\Desktop\ayurvaani-main\server
+git clone https://github.com/AlakhBabbar/ayurvaani.git
+cd ayurvaani
 ```
 
-Mac:
+Without Git: open https://github.com/AlakhBabbar/ayurvaani, click **Code > Download ZIP**,
+extract it, and open a terminal in the extracted `ayurvaani-main` folder.
+
+Either way, you should now be in a folder that contains `client` and `server`. This guide
+calls it the **project root**.
+
+## 2. Set up the backend (`server`)
+
+### 2.1 Install dependencies
+
+From the project root:
 
 ```
-cd ~/Desktop/ayurvaani-main/server
-```
-
-If you get "The system cannot find the path" or "No such file or directory", the folder is not
-on your Desktop or has a different name. Fix that (see Step 3) and try again.
-
-### 4.2 Install what the server needs
-
-```
+cd server
 npm install
 ```
 
-This downloads the building blocks the server uses. It can take a few minutes. Lines that
-start with `npm warn` are normal. It is finished when you can type again.
+This installs the packages listed in `server/package.json` into `server/node_modules`. Lines
+starting with `npm warn` are harmless.
 
-### 4.3 Create the settings file
+### 2.2 Create the `.env` file
 
-The server reads its settings from a file named `.env` inside the `server` folder. Create it
-by copying the empty example.
+The backend reads its configuration from environment variables in a file named `.env` in the
+`server` folder. A template with every variable name is provided as `.env.example`. Copy it:
 
-Windows:
+Windows (Command Prompt):
 
 ```
 copy .env.example .env
-notepad .env
 ```
 
-Mac:
+macOS / Linux:
 
 ```
 cp .env.example .env
-open -e .env
 ```
 
-A text editor opens. Now:
+Open `server/.env` in any text editor (`notepad .env` on Windows, `open -e .env` on macOS) and
+fill in the values you were given. The variables are:
 
-1. Select everything in the editor (**Ctrl + A** on Windows, **Cmd + A** on Mac) and delete it.
-2. Paste the **settings text** you got from Alakh.
-3. Save (**Ctrl + S** on Windows, **Cmd + S** on Mac) and close the editor.
+| Variable                        | Required | Purpose                                                                 |
+| ------------------------------- | -------- | ----------------------------------------------------------------------- |
+| `PORT`                          | no       | Port the API listens on. Default `4000`. Leave as is.                   |
+| `CLIENT_ORIGIN`                 | no       | Frontend origin allowed by CORS. Default `http://localhost:5173`.       |
+| `FIREBASE_SERVICE_ACCOUNT_PATH` | yes      | Path to the Firebase service account key file (see 2.3).                |
+| `FIREBASE_PROJECT_ID`           | no       | Leave empty; the project id is read from the key file.                  |
+| `LLM_BASE_URL`                  | yes\*    | Base URL of the LLM API (Groq: `https://api.groq.com/openai/v1`).       |
+| `LLM_API_KEY`                   | yes\*    | API key for the LLM.                                                    |
+| `LLM_MODEL`                     | yes\*    | Model id, e.g. `qwen/qwen3.8-27b`.                                      |
+| `SARVAM_API_KEY`                | yes\*    | Sarvam AI API key: speech to text, text to speech, translation.         |
+| `JWT_SECRET`                    | yes      | Secret used to sign login tokens. Any random string, 32+ characters.    |
 
-### 4.4 Add the database key file
+\* The server starts without these, but with reduced features. Without the `LLM_*` variables
+the "Talk or type" assistant, AI summaries and AI doctor matching are off. Without
+`SARVAM_API_KEY` there is no voice and no translation (the app runs in English only).
 
-1. Copy the **database key file** (the `.json` file from Alakh) into the `server` folder, next
-   to the `.env` file. Do not rename it.
-2. Open the `.env` file again (`notepad .env` on Windows, `open -e .env` on Mac) and find the
-   line that starts with `FIREBASE_SERVICE_ACCOUNT_PATH=`.
-3. Make sure it ends with the exact name of the key file, with `./` in front. For example, if
-   the file is named `ayurvaani-7e596-firebase-adminsdk-abc12.json`, the line must be:
+Notes:
+
+- No quotes and no spaces around `=`. Example: `PORT=4000`.
+- The file must be named exactly `.env`. On Windows, make sure the editor did not save it as
+  `.env.txt`.
+- Never commit `.env`. It is already listed in `.gitignore`.
+
+### 2.3 Add the Firebase service account key
+
+1. Copy the `.json` key file into the `server` folder (next to `.env`). Do not rename it.
+2. In `server/.env`, set `FIREBASE_SERVICE_ACCOUNT_PATH` to that file, relative to the
+   `server` folder:
 
    ```
-   FIREBASE_SERVICE_ACCOUNT_PATH=./ayurvaani-7e596-firebase-adminsdk-abc12.json
+   FIREBASE_SERVICE_ACCOUNT_PATH=./ayurvaani-7e596-firebase-adminsdk-xxxxx.json
    ```
 
-4. Save and close.
+   The file name must match exactly.
 
-### 4.5 Start the server
+The key file is also git-ignored (`*firebase-adminsdk*.json`). Do not commit or share it.
+
+### 2.4 Start the backend
+
+Still inside `server`:
 
 ```
 npm run dev
 ```
 
-After a few seconds you should see:
+Expected output:
 
 ```
 API ready on http://localhost:4000/api
 ```
 
-The server is now running. **Leave this terminal window open.** Closing it stops the server.
+Keep this terminal open: the process must stay running. To confirm the API is up, open
+http://localhost:4000/api/health in a browser. It should return JSON like
+`{"ok":true,"aiEnabled":true,"speechEnabled":true}`. `aiEnabled` and `speechEnabled` tell you
+whether the LLM and Sarvam keys were picked up.
 
-## Step 5: Set up the website
+## 3. Set up the frontend (`client`)
 
-### 5.1 Open a second terminal
-
-Open a **new** terminal window the same way as in Step 2. Keep the first one open: you will
-end up with two windows, one for the server and one for the website.
-
-### 5.2 Go to the client folder
-
-Windows:
+Open a **second terminal** (the backend keeps running in the first) and go to the project
+root, then:
 
 ```
-cd %USERPROFILE%\Desktop\ayurvaani-main\client
-```
-
-Mac:
-
-```
-cd ~/Desktop/ayurvaani-main/client
-```
-
-### 5.3 Install what the website needs
-
-```
+cd client
 npm install
-```
-
-Again, this can take a few minutes, and `npm warn` lines are normal.
-
-### 5.4 Start the website
-
-```
 npm run dev
 ```
 
-After a few seconds you should see a line like:
+Expected output includes:
 
 ```
 Local:   http://localhost:5173/
 ```
 
-**Leave this terminal window open too.**
+The frontend needs no `.env` file. In development, Vite proxies every request to `/api` to the
+backend on port 4000 (see `client/vite.config.ts`), so the backend must be running.
 
-## Step 6: Use the app
+## 4. Open the app
 
-Open **Google Chrome** and go to these addresses.
+Use Chrome.
 
-### As a patient
+### Patient flow: http://localhost:5173
 
-Go to **http://localhost:5173**
+1. Choose a language, enter a name, and accept the consent screen.
+2. Choose how to answer:
+   - **Step by step**: one question per screen.
+   - **Talk or type**: describe the problem in free text or by voice; the assistant fills in
+     the intake questions and asks only for what is missing. For voice, click the microphone
+     button, speak, and click it again to stop. Chrome will ask for microphone permission the
+     first time: click **Allow**.
+3. Review the answers and submit. A queue token is shown.
 
-1. Pick a language and continue.
-2. Type a name.
-3. Agree to start.
-4. Choose how to answer:
-   - **Step by step:** tap an answer on each screen.
-   - **Talk or type:** describe the problem in your own words. To speak, tap the microphone
-     button, talk, and tap it again when you finish. The first time, Chrome asks whether the
-     site may use the microphone: click **Allow**.
-5. Check the answers and send them. You get a token number.
+### Doctor flow: http://localhost:5173/doctor
 
-### As a doctor
+1. First time: click **Create an account** and complete the sign-up form. The email and
+   password are your own choice; the email is only used as a login and is not verified.
+2. Sign in. The queue lists waiting patients; open one to see the case sheet.
 
-Go to **http://localhost:5173/doctor**
+To test both roles together, keep the patient and doctor pages open in two tabs.
 
-1. The first time, click **Create an account**, fill in the form, and submit it. You choose
-   your own email and password here (it does not need to be a real email inbox).
-2. After that, sign in with the same email and password.
-3. You see the list of waiting patients. Click a patient to open their case sheet.
+## 5. Stop and restart
 
-Tip: to try both sides at once, keep the patient page in one Chrome tab and the doctor page in
-another.
+- **Stop**: press `Ctrl + C` in each terminal.
+- **Start again**: dependencies and `.env` are already in place, so only two commands are
+  needed, each in its own terminal:
 
-## Stopping the app
+  ```
+  cd server
+  npm run dev
+  ```
 
-In each of the two terminal windows, press **Ctrl + C** (on Windows, if it asks
-"Terminate batch job (Y/N)?", type `Y` and press Enter). Then you can close the windows.
+  ```
+  cd client
+  npm run dev
+  ```
 
-## Starting it again later
-
-You do **not** need to install anything again. Each time you want to use the app:
-
-1. Open a terminal, go to the server folder (Step 4.1), and run `npm run dev`.
-2. Open a second terminal, go to the client folder (Step 5.2), and run `npm run dev`.
-3. Open http://localhost:5173 in Chrome.
-
----
-
-## If something goes wrong
-
-**"node" or "npm" is not recognized / command not found**
-Node.js is not installed, or the computer was not restarted after installing it. Do Step 1
-again and restart.
-
-**"running scripts is disabled on this system" (Windows)**
-You are in PowerShell. Close it and open **Command Prompt** instead (Step 2).
-
-**The server says ".env: not found"**
-The settings file is missing or has the wrong name. Do Step 4.3 again. On Windows, make sure
-the file is named exactly `.env` and not `.env.txt`.
-
-**The server says "JWT_SECRET is missing or shorter than 32 characters"**
-The settings text was not pasted completely. Open `.env` (Step 4.3), paste the full text from
-Alakh again, save, and start the server again.
-
-**The website opens, but shows an error when you type a name or sign in**
-- Check that the first terminal still shows `API ready on http://localhost:4000/api`. If not,
-  start the server again (Step 4.5).
-- Check Step 4.4: the key file must be inside the `server` folder, and the name in the `.env`
-  file must match it exactly.
-
-**"Port 4000 is already in use" or "Port 5173 is already in use"**
-The app is already running in another terminal window. Close all terminal windows and start
-again from "Starting it again later".
-
-**The microphone does not work**
-- Use Google Chrome.
-- Click the small icon at the left end of the address bar, find **Microphone**, set it to
-  **Allow**, and reload the page.
-- You can always type instead of speaking.
-
-**No sound when the app should read text aloud**
-Look for the speaker button at the top of the screen; if it shows as muted, tap it to turn the
-sound on. Also check the computer's volume.
-
-**Something else**
-Take a screenshot of both terminal windows and of the browser page, and send them to Alakh.
+Run `npm install` again only after pulling new code that changed a `package.json`.
 
 ---
 
-## For developers
+## Troubleshooting
 
-- [`server/README.md`](server/README.md): API setup, commands and folder layout
-- [`client/README.md`](client/README.md): web app commands and folder layout
+| Symptom                                                              | Cause and fix                                                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `'node' is not recognized` / `command not found: npm`                | Node.js is not installed or not on `PATH`. Install it, then open a new terminal.                                                                       |
+| `running scripts is disabled on this system`                         | PowerShell execution policy. Use Command Prompt.                                                                                                       |
+| Backend exits with `.env: not found`                                 | `server/.env` is missing or misnamed (for example `.env.txt`). Redo step 2.2.                                                                          |
+| Backend exits with `JWT_SECRET is missing or shorter than 32 characters` | `JWT_SECRET` is not set in `server/.env`, or is too short.                                                                                         |
+| API calls fail with `503` and "The database is not set up yet"       | `FIREBASE_SERVICE_ACCOUNT_PATH` is empty. Redo step 2.3.                                                                                               |
+| API calls fail with `500` right after entering a name                | The key file path in `.env` does not match the file in `server`, or the key is invalid. Check the backend terminal for the error.                       |
+| `EADDRINUSE` / "Port 4000 (or 5173) is already in use"               | Another instance is already running. Stop it (`Ctrl + C` in its terminal), or close all terminals and start again.                                     |
+| Frontend loads but every action shows an error                       | The backend is not running. Check the first terminal and http://localhost:4000/api/health.                                                             |
+| No microphone button or no audio                                     | `speechEnabled` is `false` in `/api/health`, meaning `SARVAM_API_KEY` is missing. Also check the mute button at the top of the screen.                  |
+| Microphone button shows "not allowed"                                | Microphone permission was denied. In Chrome, click the icon at the left of the address bar, set **Microphone** to **Allow**, and reload.                |
+| Assistant replies "busy, try again"                                  | The LLM provider's rate limit was hit. Wait a few seconds and send again.                                                                              |
 
-The two apps are independent: each has its own `package.json`, and nothing is imported from
-one into the other. Secrets (`.env`, the database key file) are never committed.
+When reporting a problem, include the output of both terminals and a screenshot of the browser.
+
+---
+
+## More documentation
+
+- [`server/README.md`](server/README.md): backend commands, scripts and folder layout
+- [`client/README.md`](client/README.md): frontend commands and folder layout
+
+The two apps are independent: each has its own `package.json`, and neither imports from the
+other.
