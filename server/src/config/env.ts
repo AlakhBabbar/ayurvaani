@@ -10,7 +10,8 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   FIREBASE_PROJECT_ID: optionalText,
-  FIREBASE_SERVICE_ACCOUNT_PATH: optionalText,
+  FIREBASE_CLIENT_EMAIL: optionalText,
+  FIREBASE_PRIVATE_KEY: optionalText,
   LLM_BASE_URL: optionalText,
   LLM_API_KEY: optionalText,
   LLM_MODEL: optionalText,
@@ -23,9 +24,12 @@ const parsed = schema.parse(process.env)
 export const env = {
   port: parsed.PORT,
   clientOrigin: parsed.CLIENT_ORIGIN,
+  /** The Firebase service account, taken from the three matching fields of its key. */
   firebase: {
     projectId: parsed.FIREBASE_PROJECT_ID,
-    serviceAccountPath: parsed.FIREBASE_SERVICE_ACCOUNT_PATH,
+    clientEmail: parsed.FIREBASE_CLIENT_EMAIL,
+    // The key is kept on one line in .env, with \n where the line breaks go.
+    privateKey: parsed.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
   },
   llm: {
     baseUrl: parsed.LLM_BASE_URL,

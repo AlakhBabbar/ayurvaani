@@ -23,10 +23,9 @@ text, text to speech, translation) and **Groq** (the LLM behind the assistant).
 2. **Git** (optional, only for cloning): https://git-scm.com/downloads. Without Git you can
    download the repository as a ZIP instead.
 3. **Google Chrome.** Voice input uses the browser's microphone and is tested on Chrome.
-4. Two things from the project owner. They are secrets, so they are not in the repository:
-   - the **environment variables** for the backend (the contents of the `.env` file)
-   - the **Firebase service account key** (a `.json` file, named like
-     `ayurvaani-7e596-firebase-adminsdk-xxxxx.json`)
+4. The **environment variables** for the backend (the contents of the `.env` file), from the
+   project owner. They are secrets, so they are not in the repository. They include the
+   Firebase service account credentials; no separate key file is needed.
 
 Check the Node.js install by opening a terminal (Windows: **Command Prompt**; macOS:
 **Terminal**) and running:
@@ -97,8 +96,9 @@ fill in the values you were given. The variables are:
 | ------------------------------- | -------- | ----------------------------------------------------------------------- |
 | `PORT`                          | no       | Port the API listens on. Default `4000`. Leave as is.                   |
 | `CLIENT_ORIGIN`                 | no       | Frontend origin allowed by CORS. Default `http://localhost:5173`.       |
-| `FIREBASE_SERVICE_ACCOUNT_PATH` | yes      | Path to the Firebase service account key file (see 2.3).                |
-| `FIREBASE_PROJECT_ID`           | no       | Leave empty; the project id is read from the key file.                  |
+| `FIREBASE_PROJECT_ID`           | yes      | Firebase project id (`project_id` of the service account key).          |
+| `FIREBASE_CLIENT_EMAIL`         | yes      | Service account email (`client_email` of the key).                      |
+| `FIREBASE_PRIVATE_KEY`          | yes      | Service account private key (`private_key` of the key). See the notes.  |
 | `LLM_BASE_URL`                  | yes\*    | Base URL of the LLM API (Groq: `https://api.groq.com/openai/v1`).       |
 | `LLM_API_KEY`                   | yes\*    | API key for the LLM.                                                    |
 | `LLM_MODEL`                     | yes\*    | Model id, e.g. `qwen/qwen3.8-27b`.                                      |
@@ -111,26 +111,21 @@ the "Talk or type" assistant, AI summaries and AI doctor matching are off. Witho
 
 Notes:
 
-- No quotes and no spaces around `=`. Example: `PORT=4000`.
+- No quotes and no spaces around `=`. Example: `PORT=4000`. The one exception is
+  `FIREBASE_PRIVATE_KEY`.
+- `FIREBASE_PRIVATE_KEY` is long. It must stay on **one line**, inside **double quotes**, with
+  its `\n` sequences left exactly as they are:
+
+  ```
+  FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEv...\n-----END PRIVATE KEY-----\n"
+  ```
+
+  If you were sent a complete `.env` file, use it as is and do not retype this value.
 - The file must be named exactly `.env`. On Windows, make sure the editor did not save it as
   `.env.txt`.
 - Never commit `.env`. It is already listed in `.gitignore`.
 
-### 2.3 Add the Firebase service account key
-
-1. Copy the `.json` key file into the `server` folder (next to `.env`). Do not rename it.
-2. In `server/.env`, set `FIREBASE_SERVICE_ACCOUNT_PATH` to that file, relative to the
-   `server` folder:
-
-   ```
-   FIREBASE_SERVICE_ACCOUNT_PATH=./ayurvaani-7e596-firebase-adminsdk-xxxxx.json
-   ```
-
-   The file name must match exactly.
-
-The key file is also git-ignored (`*firebase-adminsdk*.json`). Do not commit or share it.
-
-### 2.4 Start the backend
+### 2.3 Start the backend
 
 Still inside `server`:
 
@@ -220,8 +215,9 @@ Run `npm install` again only after pulling new code that changed a `package.json
 | `running scripts is disabled on this system`                         | PowerShell execution policy. Use Command Prompt.                                                                                                       |
 | Backend exits with `.env: not found`                                 | `server/.env` is missing or misnamed (for example `.env.txt`). Redo step 2.2.                                                                          |
 | Backend exits with `JWT_SECRET is missing or shorter than 32 characters` | `JWT_SECRET` is not set in `server/.env`, or is too short.                                                                                         |
-| API calls fail with `503` and "The database is not set up yet"       | `FIREBASE_SERVICE_ACCOUNT_PATH` is empty. Redo step 2.3.                                                                                               |
-| API calls fail with `500` right after entering a name                | The key file path in `.env` does not match the file in `server`, or the key is invalid. Check the backend terminal for the error.                       |
+| Backend prints `WARNING: the database is not set up`; API calls fail with `503` "The database is not set up yet" | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` or `FIREBASE_PRIVATE_KEY` is missing in `server/.env`. Redo step 2.2. |
+| API calls fail with `503` "FIREBASE_PRIVATE_KEY ... is not a valid key" | The private key was cut off or split over several lines. Paste the whole value on one line, inside double quotes.                                    |
+| API calls fail with `500` right after entering a name                | The Firebase values belong to a different or deleted service account. Check the backend terminal for the error.                                        |
 | `EADDRINUSE` / "Port 4000 (or 5173) is already in use"               | Another instance is already running. Stop it (`Ctrl + C` in its terminal), or close all terminals and start again.                                     |
 | Frontend loads but every action shows an error                       | The backend is not running. Check the first terminal and http://localhost:4000/api/health.                                                             |
 | No microphone button or no audio                                     | `speechEnabled` is `false` in `/api/health`, meaning `SARVAM_API_KEY` is missing. Also check the mute button at the top of the screen.                  |

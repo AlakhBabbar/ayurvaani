@@ -7,8 +7,10 @@ Express and TypeScript, with Firestore as the database.
 1. `npm install`
 2. Copy `.env.example` to `.env`.
 3. In the Firebase console, create a service-account key (Project settings > Service
-   accounts > Generate new private key), save the file outside git, and put its path in
-   `FIREBASE_SERVICE_ACCOUNT_PATH`.
+   accounts > Generate new private key). Copy its `project_id`, `client_email` and
+   `private_key` into `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and
+   `FIREBASE_PRIVATE_KEY`. The private key goes on one line, inside double quotes, with its
+   `\n` left as they are. The `.json` file itself is not needed after that.
 4. Lock the database once: in the Firebase console open Firestore > Rules, paste the contents
    of `firestore.rules` and publish. Only this server reads and writes the data.
 5. Set `JWT_SECRET` to any long random text (32 characters or more). It signs the sign-in
