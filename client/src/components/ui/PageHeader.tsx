@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { ArrowLeftIcon } from '@phosphor-icons/react'
 import { cx } from './cx'
-import { IconButton } from './IconButton'
 
 type BackProps =
   | {
@@ -25,20 +24,22 @@ export type PageHeaderProps = BackProps & {
 /** Top row of a patient screen. Stays at the top while content scrolls and clears the notch. */
 export function PageHeader({ onBack, backLabel, title, trailing, progress, className }: PageHeaderProps) {
   return (
-    <header className={cx('vt-header pt-safe sticky top-0 z-10 bg-canvas px-5 pb-2', className)}>
-      <div className="flex min-h-12 items-center gap-2">
+    <header className={cx('vt-header pt-safe mb-4 bg-transparent px-5 pb-2', className)}>
+      <div className="flex min-h-12 items-center gap-3">
         {onBack && (
-          <IconButton
-            label={backLabel}
-            icon={<ArrowLeftIcon size={24} className="rtl:-scale-x-100" />}
+          <button
+            type="button"
+            aria-label={backLabel}
             onClick={onBack}
-            className="-ms-3"
-          />
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stone-200/80 bg-white/80 text-ink transition-all duration-150 hover:border-rose-200 hover:bg-rose-50/70 active:scale-[0.97]"
+          >
+            <ArrowLeftIcon size={20} className="rtl:-scale-x-100" />
+          </button>
         )}
         <p className="min-w-0 flex-1 text-base font-medium text-ink-soft">{title}</p>
         {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}
       </div>
-      {progress && <div className="pt-2">{progress}</div>}
+      {progress && <div className="pt-3">{progress}</div>}
     </header>
   )
 }

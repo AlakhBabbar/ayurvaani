@@ -1,9 +1,9 @@
 import { useEffect, useId } from 'react'
-import { BrandHeader } from '@/components/entry/BrandHeader'
 import { WelcomeArt } from '@/components/illustrations/WelcomeArt'
 import { LanguageList } from '@/components/language/LanguageList'
 import { BottomBar } from '@/components/ui/BottomBar'
 import { Button } from '@/components/ui/Button'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAppNavigate } from '@/hooks/useAppNavigate'
@@ -29,11 +29,16 @@ export default function WelcomePage() {
 
   return (
     <Screen
-      header={<BrandHeader />}
+      header={
+        <PageHeader
+          onBack={() => navigate(paths.welcome, { direction: 'back' })}
+          backLabel={common.t('action.back')}
+        />
+      }
       footer={
         <BottomBar
           primary={
-            <Button size="lg" fullWidth loading={!allReady} onClick={() => navigate(paths.name)}>
+            <Button size="lg" fullWidth loading={!allReady} onClick={() => navigate(paths.console)}>
               {allReady ? common.t('action.continue') : null}
             </Button>
           }

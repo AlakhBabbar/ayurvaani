@@ -54,7 +54,7 @@ export default function NamePage() {
     <Screen
       header={
         <PageHeader
-          onBack={() => navigate(paths.welcome, { direction: 'back' })}
+          onBack={() => navigate(paths.console, { direction: 'back' })}
           backLabel={common.t('action.back')}
           trailing={<LanguageSwitcher />}
         />

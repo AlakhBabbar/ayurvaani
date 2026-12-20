@@ -15,10 +15,12 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     HydrateFallback: RouteFallback,
     children: [
+      { path: paths.welcome, lazy: lazyPage(() => import('@/pages/kiosk/LandingPage')) },
       {
         Component: KioskLayout,
         children: [
-          { path: paths.welcome, lazy: lazyPage(() => import('@/pages/kiosk/WelcomePage')) },
+          { path: paths.language, lazy: lazyPage(() => import('@/pages/kiosk/WelcomePage')) },
+          { path: paths.console, lazy: lazyPage(() => import('@/pages/kiosk/ConsoleSelectPage')) },
           { path: paths.name, lazy: lazyPage(() => import('@/pages/kiosk/NamePage')) },
           {
             Component: RequirePatient,

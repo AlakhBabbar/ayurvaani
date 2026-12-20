@@ -20,8 +20,8 @@ export function ModeTile({ art, title, line, onSelect, disabled }: ModeTileProps
       onClick={onSelect}
       disabled={disabled}
       className={cx(
-        'flex min-h-32 w-full items-center gap-4 rounded-card border border-line bg-surface p-4 text-start',
-        'hover:border-brand-line',
+        'group flex min-h-32 w-full items-center gap-4 rounded-card border border-line bg-surface p-4 text-start',
+        'hover:border-brand-line hover:shadow-md',
         pressableClasses,
       )}
     >
@@ -32,7 +32,11 @@ export function ModeTile({ art, title, line, onSelect, disabled }: ModeTileProps
         <span className="text-xl font-semibold leading-snug text-ink">{title}</span>
         <span className="text-base leading-snug text-ink-soft">{line}</span>
       </span>
-      <CaretRightIcon size={24} aria-hidden className="shrink-0 text-ink-faint rtl:-scale-x-100" />
+      <CaretRightIcon
+        size={24}
+        aria-hidden
+        className="shrink-0 text-ink-faint transition-transform duration-200 ease-out group-hover:translate-x-1 rtl:-scale-x-100"
+      />
     </button>
   )
 }

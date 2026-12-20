@@ -3,8 +3,10 @@ import { cx } from './cx'
 /** Shared look of text inputs. Text is 18px, so iOS does not zoom on focus. */
 export function fieldControlClasses(className?: string): string {
   return cx(
-    'w-full rounded-control border border-line-strong bg-surface px-4 py-3 text-lg leading-normal text-ink',
-    'hover:border-ink-faint aria-invalid:border-danger',
+    'h-12 w-full rounded-xl border border-line bg-surface px-4 py-3 text-lg leading-relaxed text-ink',
+    'transition-all duration-150 ease-out',
+    'hover:border-line-strong focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10',
+    'aria-invalid:border-danger aria-invalid:focus:ring-danger/10',
     'disabled:bg-sunken disabled:text-ink-soft',
     className,
   )

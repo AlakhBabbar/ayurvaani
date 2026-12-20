@@ -21,7 +21,7 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       className={cx('h-1.5 w-full overflow-hidden rounded-full bg-sunken', className)}
     >
       <div
-        className="h-full w-full origin-left bg-brand transition-transform duration-250 ease-out motion-reduce:transition-none rtl:origin-right"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#1f4e46] to-[#b55d73] transition-transform duration-250 ease-out motion-reduce:transition-none rtl:origin-right"
         style={{ transform: `scaleX(${clamped})` }}
       />
     </div>

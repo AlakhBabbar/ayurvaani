@@ -7,6 +7,8 @@ import type { QueueStatus } from '@/types'
  */
 export const paths = {
   welcome: '/',
+  language: '/language',
+  console: '/console',
   name: '/start',
   consent: '/consent',
   mode: (visitId: string) => `/visit/${encodeURIComponent(visitId)}/mode`,
