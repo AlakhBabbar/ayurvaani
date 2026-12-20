@@ -1,9 +1,12 @@
+import { useParams } from 'react-router'
 import { SpeakerHighIcon, SpeakerSlashIcon } from '@phosphor-icons/react'
 import { LanguageSwitcher } from '@/components/language/LanguageSwitcher'
 import { IconButton } from '@/components/ui/IconButton'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ProgressBar } from '@/components/ui/ProgressBar'
+import { useAppNavigate } from '@/hooks/useAppNavigate'
 import { useT } from '@/hooks/useT'
+import { paths } from '@/routes/paths'
 
 export interface IntakeHeaderProps {
   /** Null hides the back button (first question). */
@@ -20,6 +23,8 @@ export interface IntakeHeaderProps {
 export function IntakeHeader({ onBack, position, total, soundSupported, muted, onToggleMuted }: IntakeHeaderProps) {
   const common = useT('common')
   const { t } = useT('intakeUi')
+  const navigate = useAppNavigate()
+  const { visitId } = useParams<{ visitId: string }>()
   const trailing = (
     <>
       {soundSupported && (
@@ -41,6 +46,7 @@ export function IntakeHeader({ onBack, position, total, soundSupported, muted, o
   const progress = (
     <ProgressBar value={position / total} label={t('progress.label', { current: position, total })} />
   )
-  const back = onBack ? { onBack, backLabel: common.t('action.back') } : {}
-  return <PageHeader {...back} trailing={trailing} progress={progress} />
+  const handleBack =
+    onBack ?? (() => navigate(visitId ? paths.mode(visitId) : paths.name, { direction: 'back' }))
+  return <PageHeader onBack={handleBack} backLabel={common.t('action.back')} trailing={trailing} progress={progress} />
 }

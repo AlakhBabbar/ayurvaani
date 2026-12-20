@@ -28,7 +28,15 @@ export default function ModePage() {
   const readAloud = useReadAloud(allReady ? speech : null)
 
   return (
-    <Screen header={<PageHeader trailing={<LanguageSwitcher />} />}>
+    <Screen
+      header={
+        <PageHeader
+          onBack={() => navigate(paths.consent, { direction: 'back' })}
+          backLabel={common.t('action.back')}
+          trailing={<LanguageSwitcher />}
+        />
+      }
+    >
       {allReady ? (
         <>
           <div className="flex items-start gap-3">

@@ -5,17 +5,18 @@ export type ButtonSize = 'md' | 'lg'
 
 /** Colour recipe per variant, shared by Button, IconButton and links styled as buttons. */
 export const buttonVariantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-strong',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-sunken',
-  ghost: 'text-brand-strong hover:bg-brand-soft',
-  danger: 'bg-danger text-on-brand hover:bg-danger/90',
+  primary: 'bg-brand text-on-brand shadow-sm hover:bg-brand-hover hover:shadow-md active:shadow-sm',
+  secondary:
+    'border border-line-strong bg-surface text-ink shadow-xs hover:bg-sunken hover:border-ink-faint/50 hover:shadow-sm',
+  ghost: 'text-brand-strong hover:bg-brand-soft/80',
+  danger: 'bg-danger text-on-brand shadow-sm hover:bg-danger/90 hover:shadow-md active:shadow-sm',
 }
 
 /** Press feedback and disabled look shared by every button-like control. */
 export const pressableClasses =
-  'transition-transform duration-100 ease-out active:scale-[0.98] select-none ' +
+  'transition-all duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] select-none ' +
   // Disabled buttons keep pointer events so the not-allowed cursor shows; the browser blocks the click.
-  'disabled:opacity-50 ' +
+  'disabled:opacity-50 disabled:hover:translate-y-0 ' +
   'aria-disabled:pointer-events-none aria-disabled:opacity-50'
 
 const sizeClasses: Record<ButtonSize, string> = {

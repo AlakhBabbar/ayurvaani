@@ -39,8 +39,8 @@ export function OptionTile({
         pressableClasses,
         // The selected border is 1px heavier, so padding shrinks by 1px to keep the size steady.
         selected
-          ? 'border-2 border-brand bg-brand-soft px-[15px] py-[11px]'
-          : 'border border-line bg-surface px-4 py-3 hover:border-line-strong',
+          ? 'border-2 border-[#1f4e46] bg-gradient-to-br from-[#ebf4f1]/80 to-[#fdf2f5]/60 px-[15px] py-[11px] shadow-sm'
+          : 'border border-line bg-surface px-4 py-3 hover:border-[#b55d73]/40 hover:bg-[#fdf2f5]/40',
         className,
       )}
       {...rest}
