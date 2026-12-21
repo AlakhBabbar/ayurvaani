@@ -34,7 +34,7 @@ export function NameVoice({ onHeard, onStart }: NameVoiceProps) {
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 rounded-2xl border border-brand-line bg-brand-soft p-4">
       <MicButton
         listening={listening}
         label={common.t(listening ? 'action.stopListening' : 'action.speak')}
